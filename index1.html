@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Form to Telegram</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .contact-container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+  }
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  input, textarea, button {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background: #45a049;
+  }
+</style>
+</head>
+<body>
+
+<div class="contact-container">
+  <h2>ទំនាក់ទំនងមកយើង</h2>
+  <form id="contactForm">
+    <input type="text" id="name" placeholder="ឈ្មោះ" required>
+    <input type="email" id="email" placeholder="អ៊ីមែល" required>
+    <textarea id="message" rows="5" placeholder="សារ..." required></textarea>
+    <button type="submit">ផ្ញើ</button>
+  </form>
+</div>
+
+<script>
+  const botToken = '7249472136:AAHtXRB7YSMaWi0MxiDRjzbYmnImdgCh_FA'; // <-- Replace with your Telegram Bot Token
+  const chatId = '1458220999'; // <-- Replace with your Telegram Chat ID
+
+  const form = document.getElementById('contactForm');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    if(name === "" || email === "" || message === "") {
+      alert("សូមបញ្ចូលទិន្នន័យគ្រប់វាល!");
+      return;
+    }
+
+    const text = `📩 សារថ្មីពី Website:\n\n👤 ឈ្មោះ: ${name}\n📧 អ៊ីមែល: ${email}\n💬 សារ: ${message}`;
+
+    fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: text
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if(data.ok){
+        alert("✅ សាររបស់អ្នកបានផ្ញើរួចរាល់!");
+        form.reset();
+      } else {
+        alert("❌ មានបញ្ហាក្នុងការផ្ញើសារ.");
+      }
+    })
+    .catch(error => {
+      console.error(error);
+      alert("❌ មានកំហុស: " + error);
+    });
+  });
+</script>
+
+</body>
+</html>
